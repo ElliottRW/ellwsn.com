@@ -73,6 +73,9 @@ async function load() {
   renderChart(bucketForRange(points, currentRange));
   document.getElementById('stats').innerHTML = statsHtml(computeStats(purchases, summary), summary);
   document.getElementById('statsCard').hidden = false;
+  // Once there are too many weeks to fit, show the latest ones first.
+  const dayGridScroll = document.querySelector('.day-grid-scroll');
+  if (dayGridScroll) dayGridScroll.scrollLeft = dayGridScroll.scrollWidth;
   renderTable(purchases, currentPrice);
 }
 

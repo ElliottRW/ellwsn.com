@@ -11,6 +11,10 @@ export function fmtDateFull(iso) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+export function fmtMonth(iso) {
+  return new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' });
+}
+
 export function fmtTime(iso) {
   const d = new Date(iso);
   return d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -39,3 +43,6 @@ export function trend(pounds) {
   if (pence < 0) return { cls: 'down', arrow: '▼ ' };
   return { cls: '', arrow: '' };
 }
+
+export const signed = (n, text) => (n < 0 ? '−' : '+') + text;
+export const signedPct = pct => signed(pct, `${Math.abs(pct).toFixed(1)}%`);

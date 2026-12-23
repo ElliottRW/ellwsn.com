@@ -1,18 +1,17 @@
-import { GBP, fmtDateFull, trend } from './format.js';
+import { GBP, fmtDateFull, signed, signedPct, trend } from './format.js';
+import { dayGridHtml } from './day-grid-view.js';
 
 const days = n => `${n} day${n === 1 ? '' : 's'}`;
-const signed = (n, text) => (n < 0 ? '−' : '+') + text;
-const signedPct = pct => signed(pct, `${Math.abs(pct).toFixed(1)}%`);
 const signedGbp = pounds => signed(pounds, GBP.format(Math.abs(pounds)));
 
-function daySplit({ green, red, flat }) {
+function daySplit({ green, red, flat }, grid) {
   const total = green + red + flat;
   if (total === 0) return '';
   const parts = [['green', green], ['red', red], ['flat', flat]].filter(([, n]) => n > 0);
   const bars = parts.map(([name, n]) => `<i class="${name}" style="flex-grow:${n}"></i>`).join('');
   const labels = parts.map(([name, n]) =>
     `<span><i class="${name}"></i><b>${n}</b> ${name} day${n === 1 ? '' : 's'} (${Math.round((n / total) * 100)}%)</span>`).join('');
-  return `<div class="day-split" aria-hidden="true">${bars}</div><div class="day-split-labels">${labels}</div>`;
+  return `<div class="day-split" aria-hidden="true">${bars}</div><div class="day-split-labels">${labels}</div>${dayGridHtml(grid)}`;
 }
 
 const tile = (label, value, note = '') => `
@@ -44,7 +43,7 @@ export function statsHtml(stats, { totalInvested, currentValue }) {
   const gain = g => signedGbp(g.gain);
 
   return `
-    ${daySplit(split)}
+    ${daySplit(split, stats.grid)}
     <div class="stat-grid">
       ${datedTile('Highest price paid', stats.highest, price)}
       ${datedTile('Lowest price paid', stats.lowest, price)}

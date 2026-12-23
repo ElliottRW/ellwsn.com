@@ -1,6 +1,7 @@
 // Pure stats computation, kept apart from rendering like portfolio.js.
 
 import { inPence } from './format.js';
+import { dayGrid } from './day-grid.js';
 
 // There's one price per purchase day, so a "day" here is the move from the
 // previous purchase price, not the market's own open-to-close move.
@@ -47,6 +48,7 @@ export function computeStats(purchases, { points, totalInvested, currentPrice, c
 
   return {
     days: { green: count(isGreen), red: count(isRed), flat: count(pct => pct === 0) },
+    grid: dayGrid(purchases, moves),
     runs: { green: longestRun(moves, isGreen), red: longestRun(moves, isRed) },
     biggestRise: topBy(moves.filter(m => isGreen(m.pct)), m => m.pct),
     biggestDrop: topBy(moves.filter(m => isRed(m.pct)), m => -m.pct),

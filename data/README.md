@@ -54,6 +54,9 @@ extra to update. There's only one price per day (the one you paid), so:
 
 - **Green / red / flat days** compare each purchase price with the previous
   one. Day 1 has nothing to compare with, so it isn't counted.
+- **The day grid** has a column per week and a row per weekday, with a block
+  for each day: green, red, grey for flat, an outline for day 1, and dark for
+  a weekday with no buy. Hover over a block for its date, move and price.
 - **Biggest rise / drop** and **longest runs** use those same moves, so a
   weekend or holiday gap counts as one move.
 - **Days in profit** and **furthest up / down** look at the whole pot, valued
