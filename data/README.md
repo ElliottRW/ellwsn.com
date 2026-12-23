@@ -47,6 +47,29 @@ no cleanup needed. Whichever source is active is labelled clearly under
 "Portfolio value" ("Live · updated HH:MM" vs "Priced at your last
 purchase"), so it's never ambiguous which one a viewer is looking at.
 
+## How the stats are worked out
+
+"The stats so far" is calculated from the same two files, so there's nothing
+extra to update. There's only one price per day (the one you paid), so:
+
+- **Green / red / flat days** compare each purchase price with the previous
+  one. Day 1 has nothing to compare with, so it isn't counted.
+- **Biggest rise / drop** and **longest runs** use those same moves, so a
+  weekend or holiday gap counts as one move.
+- **Days in profit** and **furthest up / down** look at the whole pot, valued
+  at each day's purchase price.
+- **What if** takes the total invested so far, spends it all at one day's
+  price, and values it at the current price. It assumes you had the full
+  amount on that day.
+
+## Running the tests
+
+No packages needed, just Node 22 or newer:
+
+```bash
+node --test --experimental-test-coverage tests/*.test.mjs
+```
+
 ## The demo data
 
 `purchases.csv` currently has 10 sample rows so the page has something to

@@ -206,3 +206,42 @@ tbody td.worth-now.down { color: var(--critical); font-weight: 600; }
   table { font-size: 0.78rem; }
   thead th, tbody td { padding: 0.45rem 0.28rem; }
 }
+
+/* ---- stats ---- */
+.day-split { display: flex; gap: 2px; height: 10px; margin-bottom: 0.6rem; }
+.day-split i { flex-basis: 0; min-width: 2px; }
+.day-split i:first-child { border-radius: 4px 0 0 4px; }
+.day-split i:last-child { border-radius: 0 4px 4px 0; }
+.day-split i:only-child { border-radius: 4px; }
+.day-split .green, .day-split-labels .green { background: var(--good); }
+.day-split .red, .day-split-labels .red { background: var(--critical); }
+.day-split .flat, .day-split-labels .flat { background: var(--context-line); }
+.day-split-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+.day-split-labels b { color: var(--text-primary); }
+.day-split-labels i {
+  display: inline-block;
+  width: 9px; height: 9px;
+  border-radius: 2px;
+  margin-right: 0.2rem;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 1rem 0.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--gridline);
+  border-bottom: 1px solid var(--gridline);
+}
+.stat .label, .stat .note { font-size: 0.72rem; color: var(--text-muted); }
+.stat .value { font-size: 1.1rem; font-weight: 600; margin: 0.15rem 0; }
+.card h3 { font-size: 0.85rem; font-weight: 600; margin: 1rem 0 0.25rem; }
+.what-if td { vertical-align: top; }
+.what-if td:first-child { white-space: normal; }
+.what-if small { display: block; font-size: 0.72rem; color: var(--text-muted); margin-top: 0.1rem; }

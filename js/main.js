@@ -3,6 +3,8 @@ import { parsePurchasesCsv } from './csv.js';
 import { summarizePortfolio } from './portfolio.js';
 import { bucketForRange, renderChart } from './chart.js';
 import { renderTable } from './table.js';
+import { computeStats } from './stats.js';
+import { statsHtml } from './stats-view.js';
 
 async function load() {
   const kpis = document.getElementById('kpis');
@@ -26,8 +28,8 @@ async function load() {
 
   purchases = [...purchases].sort((a, b) => a.date.localeCompare(b.date));
 
-  const { points, totalInvested, totalShares, avgCost, currentPrice, currentValue, gain, gainPct, priceIsLive, priceAsOf } =
-    summarizePortfolio(purchases, livePrice);
+  const summary = summarizePortfolio(purchases, livePrice);
+  const { points, totalInvested, totalShares, avgCost, currentPrice, currentValue, gain, gainPct, priceIsLive, priceAsOf } = summary;
 
   document.getElementById('dayLabel').textContent = `Day ${purchases.length}`;
   document.getElementById('startDate').textContent = fmtDateFull(purchases[0].date);
@@ -69,6 +71,8 @@ async function load() {
     });
   });
   renderChart(bucketForRange(points, currentRange));
+  document.getElementById('stats').innerHTML = statsHtml(computeStats(purchases, summary), summary);
+  document.getElementById('statsCard').hidden = false;
   renderTable(purchases, currentPrice);
 }
 

@@ -27,3 +27,15 @@ export function niceMax(v) {
   else step = 10;
   return step * mag;
 }
+
+// Compare in pennies, matching what's actually displayed, so sub-penny noise
+// from a receipt's rounded quantity can't turn a level amount into an up or down.
+export const inPence = pounds => Math.round(pounds * 100);
+
+// The colour class and arrow for an amount that's up, down or level.
+export function trend(pounds) {
+  const pence = inPence(pounds);
+  if (pence > 0) return { cls: 'up', arrow: '▲ ' };
+  if (pence < 0) return { cls: 'down', arrow: '▼ ' };
+  return { cls: '', arrow: '' };
+}
