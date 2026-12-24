@@ -23,3 +23,11 @@
 - Tests run and results: node --test, 37 passed, 0 failed, on the Mac (Node 26.5.0) and the Pi (Node 24.24.0). Six are new. 69.86% line coverage overall, the same as before. Node can't measure shell scripts, but the new tests run every line of pi/daily-fetch.sh. No build step in this project.
 - Dev test steps and result: On the Pi, ran the service file against a pretend Trading 212 and a pretend GitHub. With Trading 212 down it failed and scheduled a retry. With a new buy it added one row and pushed one commit. Run again, it changed nothing. The real GitHub key passed a push dry run. All passed, and the test files were removed.
 - Assumptions or open issues: Not yet run with the real Trading 212 key. scripts/run-local.sh and the Mac's launchd job stay until it has been.
+
+## 2026-12-24 15:27 - Retire the Mac's Trading 212 fetch
+- What changed: Removed scripts/run-local.sh, as the Raspberry Pi now does the daily fetch. Corrected pi/README.md: the clone's SSH command needs -F none, and the command that sends the key now works in any shell and confirms when it's done.
+- Why: The Pi has done a real run, so the Mac no longer needs to be on.
+- Files: scripts/run-local.sh (removed), pi/README.md, AGENT_LOG.md
+- Tests run and results: node --test, 37 passed, 0 failed. 69.86% line coverage overall, unchanged. No build step in this project.
+- Dev test steps and result: Ran the real service on the Pi. The first run failed, because the service's sandbox made SSH refuse the system's config files; fixed with -F none. The next run reached Trading 212 and GitHub and found nothing new, as expected. Added a half-written row to the CSV and ran it again: it recovered. Separately fetched 2026-12-24 into a scratch copy, which matched the Mac's record exactly. The Pi's timer is on, next due 2026-12-25 08:30.
+- Assumptions or open issues: The Pi hasn't yet pushed a real purchase, as there was no new one. The Mac's launchd job is unloaded, with its file kept as ~/Library/LaunchAgents/local.ellwsn.fetch-orders.plist.disabled.

@@ -31,13 +31,13 @@ Pull before you push from another computer, as the Pi adds a commit most weekday
    ```bash
    mkdir -p -m 700 ~/.ssh/ellwsn && ssh-keygen -t ed25519 -N '' -C 'homepi ellwsn' -f ~/.ssh/ellwsn/id_ed25519
    ```
-3. Clone with that key:
+3. Clone with that key. `-F none` matters: inside the service, SSH refuses the system's own config files:
    ```bash
-   git clone -c core.sshCommand='ssh -i ~/.ssh/ellwsn/id_ed25519 -o IdentitiesOnly=yes' git@github.com:ElliottRW/ellwsn.com.git ~/ellwsn
+   git clone -c core.sshCommand='ssh -F none -i ~/.ssh/ellwsn/id_ed25519 -o IdentitiesOnly=yes' git@github.com:ElliottRW/ellwsn.com.git ~/ellwsn
    ```
 4. On the Mac, send the Trading 212 key from the Keychain. It isn't shown:
    ```bash
-   for k in key secret; do printf 'T212_API_%s=%s\n' "${(U)k}" "$(security find-generic-password -s ellwsn-t212 -a api-$k -w)"; done | ssh homepi 'umask 077; cat > ~/.ssh/ellwsn/t212.env'
+   printf 'T212_API_KEY=%s\nT212_API_SECRET=%s\n' "$(security find-generic-password -s ellwsn-t212 -a api-key -w)" "$(security find-generic-password -s ellwsn-t212 -a api-secret -w)" | ssh homepi 'umask 077; cat > ~/.ssh/ellwsn/t212.env && echo "Key saved on the Pi"'
    ```
 5. Turn on the timer:
    ```bash
