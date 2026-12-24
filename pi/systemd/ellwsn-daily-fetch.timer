@@ -1,0 +1,10 @@
+[Unit]
+Description=ellwsn.com: fetch Trading 212 purchases every weekday morning
+
+[Timer]
+# Outside the gym booker's 06:50 to 07:30 window
+OnCalendar=Mon..Fri 08:30 Europe/London
+Persistent=true
+
+[Install]
+WantedBy=timers.target

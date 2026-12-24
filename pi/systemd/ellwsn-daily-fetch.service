@@ -1,0 +1,20 @@
+[Unit]
+Description=ellwsn.com: add new Trading 212 purchases and push them
+# Gives up after the fourth try in an hour
+StartLimitIntervalSec=1h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/opt/node/bin:/usr/bin:/bin
+EnvironmentFile=%h/.ssh/ellwsn/t212.env
+ExecStart=%h/ellwsn/pi/daily-fetch.sh
+TimeoutStartSec=10min
+# The network may not be up yet when a missed run is caught up after a restart
+Restart=on-failure
+RestartSec=5min
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=%h/ellwsn
+InaccessiblePaths=-%h/gym-booker -%h/spotify-hub
