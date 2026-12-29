@@ -16,8 +16,10 @@ date,quantity,price,amount
 ```
 
 - `date` — `YYYY-MM-DD`, the day you bought
-- `quantity` — shares/units bought, straight off the receipt
-- `price` — price paid per share that day
+- `quantity` — shares/units bought, straight off the receipt. If the order was
+  filled in parts, add them together (the daily fetch does this itself)
+- `price` — price paid per share that day, or the average if parts of the
+  order had different prices
 - `amount` — cash amount invested that day (normally £20, but keep it
   receipt-accurate if a platform rounds)
 

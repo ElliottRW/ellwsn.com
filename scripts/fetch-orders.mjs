@@ -42,6 +42,18 @@ const isWantedBuy = ({ order, fill }) =>
   fill?.type === 'TRADE' &&
   Math.abs((order.value ?? order.filledValue) - AMOUNT) < 0.005;
 
+// Adding and dividing decimals leaves noise like 0.30000000000000004.
+const round = (n, places) => Number(n.toFixed(places));
+
+// Trading 212 can fill one order in several parts, each its own history item.
+// Parts can have different prices, so the row has the average price paid.
+function toRow(date, { order, fills }) {
+  const quantity = fills.reduce((sum, f) => sum + f.quantity, 0);
+  const cost = fills.reduce((sum, f) => sum + f.quantity * f.price, 0);
+  const amount = (order.filledValue ?? order.value).toFixed(2);
+  return [date, round(quantity, 8), round(cost / quantity, 4), amount].join(',');
+}
+
 const csv = await readFile(CSV_PATH, 'utf8');
 const lines = csv.trim().split(/\r?\n/);
 const [header, ...rows] = lines;
@@ -60,9 +72,11 @@ while (path) {
   for (const item of page.items ?? []) {
     const date = londonDate(item.fill?.filledAt ?? item.order.createdAt);
     if (date < lastDate) { reachedKnown = true; continue; }
-    if (!isWantedBuy(item) || knownDates.has(date) || found.has(date)) continue;
+    if (!isWantedBuy(item) || knownDates.has(date)) continue;
     const { order, fill } = item;
-    found.set(date, [date, fill.quantity, fill.price, (order.filledValue ?? order.value).toFixed(2)].join(','));
+    const purchase = found.get(date);
+    if (!purchase) found.set(date, { order, fills: [fill] });
+    else if (purchase.order.id === order.id) purchase.fills.push(fill);
   }
   path = reachedKnown || !page.items?.length ? null : page.nextPagePath;
 }
@@ -77,6 +91,7 @@ if (found.size === 0) {
   process.exit(0);
 }
 
-const merged = [...rows, ...found.values()].sort((a, b) => a.localeCompare(b));
+const added = [...found].map(([date, purchase]) => toRow(date, purchase));
+const merged = [...rows, ...added].sort((a, b) => a.localeCompare(b));
 await writeFile(CSV_PATH, [header, ...merged].join('\n') + '\n');
 console.log(`Added ${found.size} purchase(s): ${[...found.keys()].sort().join(', ')}`);

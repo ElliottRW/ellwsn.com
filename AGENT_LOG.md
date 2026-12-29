@@ -31,3 +31,11 @@
 - Tests run and results: node --test, 37 passed, 0 failed. 69.86% line coverage overall, unchanged. No build step in this project.
 - Dev test steps and result: Ran the real service on the Pi. The first run failed, because the service's sandbox made SSH refuse the system's config files; fixed with -F none. The next run reached Trading 212 and GitHub and found nothing new, as expected. Added a half-written row to the CSV and ran it again: it recovered. Separately fetched 2026-12-24 into a scratch copy, which matched the Mac's record exactly. The Pi's timer is on, next due 2026-12-25 08:30.
 - Assumptions or open issues: The Pi hasn't yet pushed a real purchase, as there was no new one. The Mac's launchd job is unloaded, with its file kept as ~/Library/LaunchAgents/local.ellwsn.fetch-orders.plist.disabled.
+
+## 2026-12-29 08:39 - Add up orders that were filled in parts
+- What changed: scripts/fetch-orders.mjs now adds up every fill of an order, and uses the average price if the parts had different prices. Corrected the 2026-12-29 quantity from 0.07535948 to 0.17751496. data/README.md says how to record an order filled in parts.
+- Why: Trading 212 filled the 2026-12-29 order in two parts and the script kept only one, so the site showed £8.49 of shares for £20.
+- Files: scripts/fetch-orders.mjs, tests/fetch-orders.test.mjs, data/purchases.csv, data/README.md, AGENT_LOG.md
+- Tests run and results: node --test with coverage, 41 passed, 0 failed. Four are new, and the first reproduced the bug before the fix. Every changed line is covered. 71.00% line coverage overall, because older code (mostly chart.js) has few tests. No build step in this project.
+- Dev test steps and result: In a temporary folder on the Pi, ran the fixed script against the real Trading 212 history, starting from an empty file. All 94 days matched the corrected CSV exactly. Run again on the corrected file, it changed nothing. With a wrong key it failed and left the file alone. Ran the site locally: 29 Dec shows 0.1775 shares worth £20.00, portfolio value £1,924.56, no console errors. All passed.
+- Assumptions or open issues: Two separate £20 orders on one day still count as one, the later of the two, as before.
